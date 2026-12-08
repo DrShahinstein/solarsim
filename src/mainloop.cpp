@@ -46,11 +46,16 @@ struct ShaderUniforms {
 
 void report_gl_error(const char *operation) {
   static bool reported = false;
-  if (reported) return;
+  bool had_error = false;
 
-  GLenum error = glGetError();
-  if (error != GL_NO_ERROR) {
-    std::cerr << "OpenGL error " << error << " after " << operation << "\n";
+  for (GLenum error = glGetError(); error != GL_NO_ERROR; error = glGetError()) {
+    if (!reported) {
+      std::cerr << "OpenGL error " << error << " after " << operation << "\n";
+    }
+    had_error = true;
+  }
+
+  if (had_error) {
     reported = true;
   }
 }
