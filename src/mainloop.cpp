@@ -204,7 +204,6 @@ void mainloop(GLFWwindow *window) {
 
   glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
   glfwSwapInterval(1);
-  glEnable(GL_DEPTH_TEST);
 
   glfwSetMouseButtonCallback(window, [](GLFWwindow *window, int button, int action, int mods) {
     ImGui_ImplGlfw_MouseButtonCallback(window, button, action, mods);
@@ -252,7 +251,7 @@ void mainloop(GLFWwindow *window) {
     ImGui::NewFrame();
 
     glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
-    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+    glClear(GL_COLOR_BUFFER_BIT);
 
     const auto &bodies = app_ptr->simulation.get_bodies();
     int framebuffer_width, framebuffer_height;
