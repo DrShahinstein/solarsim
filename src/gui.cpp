@@ -81,7 +81,7 @@ void render_simulation_stats(AppState &app, double frame_time) {
 
   ImGui::Separator();
   ImGui::Text("Integrator: Velocity Verlet");
-  ImGui::Text("Time Step: %.4f days", 1.0 / 100);
+  ImGui::Text("Time Step: %.4f days", FIXED_DT);
 
   ImGui::End();
 }

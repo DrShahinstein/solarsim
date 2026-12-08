@@ -206,7 +206,6 @@ void mainloop(GLFWwindow *window) {
   });
 
   // game-loop timing (=> decouples fps from physics updates)
-  const double dt = 1.0 / 100;
   constexpr int MAX_STEPS_PER_FRAME = 2000;
   double current_time = glfwGetTime();
   double accumulator = 0.0;
@@ -232,9 +231,9 @@ void mainloop(GLFWwindow *window) {
     } else {
       accumulator += frame_time * app_ptr->simulation_speed;
       int steps = 0;
-      while (accumulator >= dt && steps < MAX_STEPS_PER_FRAME) {
-        app_ptr->simulation.update(dt);
-        accumulator -= dt;
+      while (accumulator >= FIXED_DT && steps < MAX_STEPS_PER_FRAME) {
+        app_ptr->simulation.update(FIXED_DT);
+        accumulator -= FIXED_DT;
         ++steps;
       }
       if (steps == MAX_STEPS_PER_FRAME) {

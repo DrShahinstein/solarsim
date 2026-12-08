@@ -6,6 +6,7 @@
 
 constexpr double C = 173.1446;
 constexpr double DEFAULT_G = 0.000295912208;
+constexpr double FIXED_DT = 1.0 / 100.0;
 
 constexpr int MAX_BODIES = 20;
 
