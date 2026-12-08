@@ -4,6 +4,7 @@ build
 compile_flags.txt
 imgui.ini
 
+subprojects/.wraplock
 subprojects/packagecache/
 subprojects/glfw-*/
 subprojects/glm-*/
