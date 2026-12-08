@@ -20,7 +20,8 @@ $ sudo pacman -S mesa libx11 libxi libxrandr libxinerama libxcursor \
 ```bash
 $ sudo apt install libgl1-mesa-dev libgl-dev \
                    libx11-dev libxi-dev libxrandr-dev libxinerama-dev \
-                   libxcursor-dev build-essential pkg-config
+                   libxcursor-dev libxkbcommon-dev build-essential \
+                   pkg-config ninja-build
 ```
 
 #### => dnf
