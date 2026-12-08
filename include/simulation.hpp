@@ -19,7 +19,6 @@ struct CelestialBody {
   bool is_black_hole = false;
   bool is_star = false;
   bool marked_for_deletion = false;
-  glm::dvec3 previous_acceleration{0.0};
 
   double event_horizon_radius(double gravity) const {
     return is_black_hole ? (2.0 * gravity * mass) / (C * C) : 0.0;

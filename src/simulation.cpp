@@ -133,14 +133,14 @@ void Simulation::remove_marked_bodies() {
 
 void Simulation::integrate_velocity_verlet(double dt) {
   for (auto &body : bodies) {
-    body.position += body.velocity * dt + 0.5 * body.acceleration * (dt * dt);
-    body.previous_acceleration = body.acceleration;
+    body.velocity += 0.5 * body.acceleration * dt;
+    body.position += body.velocity * dt;
   }
 
   recompute_accelerations();
 
   for (auto &body : bodies) {
-    body.velocity += 0.5 * (body.previous_acceleration + body.acceleration) * dt;
+    body.velocity += 0.5 * body.acceleration * dt;
   }
 }
 
