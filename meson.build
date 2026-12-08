@@ -6,6 +6,7 @@ project('solarsim', ['cpp', 'c'],
     'c_std=c17',
     'buildtype=release',
     'default_library=static',
+    'warning_level=3',
     'wrap_mode=forcefallback'
   ])
 
