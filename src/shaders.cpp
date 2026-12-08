@@ -18,14 +18,32 @@ constexpr const char *FRAGMENT_SHADER = "fragment_shader.glsl";
 
 std::filesystem::path executable_directory() {
 #if defined(_WIN32)
-  char buffer[1024];
-  GetModuleFileNameA(nullptr, buffer, sizeof(buffer));
-  return std::filesystem::path(buffer).parent_path();
+  std::string buffer(1024, '\0');
+  for (;;) {
+    DWORD length = GetModuleFileNameA(nullptr, buffer.data(), static_cast<DWORD>(buffer.size()));
+    if (length == 0) {
+      return std::filesystem::current_path();
+    }
+    if (length < buffer.size()) {
+      buffer.resize(length);
+      return std::filesystem::path(buffer).parent_path();
+    }
+    if (buffer.size() >= 32768) {
+      return std::filesystem::current_path();
+    }
+    buffer.resize(buffer.size() * 2);
+  }
 #elif defined(__APPLE__) && defined(__MACH__)
-  char buffer[1024];
-  uint32_t size = sizeof(buffer);
-  _NSGetExecutablePath(buffer, &size);
-  return std::filesystem::path(buffer).parent_path();
+  uint32_t size = 0;
+  _NSGetExecutablePath(nullptr, &size);
+  if (size == 0) {
+    return std::filesystem::current_path();
+  }
+  std::string buffer(size, '\0');
+  if (_NSGetExecutablePath(buffer.data(), &size) != 0) {
+    return std::filesystem::current_path();
+  }
+  return std::filesystem::path(buffer.c_str()).parent_path();
 #else
   std::error_code error;
   const auto executable_path = std::filesystem::read_symlink("/proc/self/exe", error);
