@@ -12,7 +12,7 @@
 #include "shaders.hpp"
 #include "simulation.hpp"
 #include "gui.hpp"
-#include "window.h"
+#include "window.hpp"
 #include "camera.hpp"
 
 struct CelestialBodyData {
