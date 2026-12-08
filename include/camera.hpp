@@ -1,13 +1,14 @@
 #pragma once
 
+#include <cmath>
 #include <glm/glm.hpp>
 
 enum class CameraMovement { FORWARD, BACKWARD, LEFT, RIGHT, UP, DOWN };
 
-const float YAW_DEFAULT = -90.0f;
-const float PITCH_DEFAULT = 0.0f;
-const float SPEED_DEFAULT = 2.5f;
-const float SENSITIVITY_DEFAULT = 0.1f;
+inline constexpr float YAW_DEFAULT = -90.0f;
+inline constexpr float PITCH_DEFAULT = 0.0f;
+inline constexpr float SPEED_DEFAULT = 2.5f;
+inline constexpr float SENSITIVITY_DEFAULT = 0.1f;
 
 class Camera {
 public:
@@ -69,9 +70,9 @@ public:
 private:
   void update_camera_vectors() {
     glm::vec3 front_vec;
-    front_vec.x = cos(glm::radians(m_yaw)) * cos(glm::radians(m_pitch));
-    front_vec.y = sin(glm::radians(m_pitch));
-    front_vec.z = sin(glm::radians(m_yaw)) * cos(glm::radians(m_pitch));
+    front_vec.x = std::cos(glm::radians(m_yaw)) * std::cos(glm::radians(m_pitch));
+    front_vec.y = std::sin(glm::radians(m_pitch));
+    front_vec.z = std::sin(glm::radians(m_yaw)) * std::cos(glm::radians(m_pitch));
     m_front = glm::normalize(front_vec);
     m_right = glm::normalize(glm::cross(m_front, m_worldup));
     m_up = glm::normalize(glm::cross(m_right, m_front));
