@@ -97,10 +97,11 @@ void Simulation::apply_post_newtonian_corrections() {
       if (distance < 1e-10)      continue;
 
       glm::dvec3 direction = r / distance;
-      double v_sq = glm::length2(other.velocity - bh.velocity);
+      glm::dvec3 rel_velocity = other.velocity - bh.velocity;
+      double v_tangential_sq = glm::length2(glm::cross(direction, rel_velocity));
 
-      double correction = (3.0 * G * bh.mass) / ((C * C) * distance);
-      glm::dvec3 extra_accel = correction * v_sq * direction;
+      double correction = (3.0 * G * bh.mass * v_tangential_sq) / ((C * C) * distance * distance);
+      glm::dvec3 extra_accel = -correction * direction;
 
       other.acceleration += extra_accel;
       bh.acceleration -= (other.mass / bh.mass) * extra_accel;
