@@ -11,6 +11,6 @@ constexpr float UI_WIDTH = 350.0f;
 
 void initialize_imgui(GLFWwindow *window);
 void render_gui(AppState &app);
-void render_body_editor(CelestialBody &body, int index);
+bool render_body_editor(CelestialBody &body, int index);
 void render_simulation_stats(AppState &app, double frame_time);
 void render_camera_info(Camera &camera);

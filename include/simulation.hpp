@@ -41,11 +41,11 @@ public:
   void update(double dt);
   void reset_to_solar_system();
   void remove_marked_bodies();
+  void recompute_accelerations();
 
 private:
   void compute_forces();
   void apply_post_newtonian_corrections();
-  void recompute_accelerations();
   void integrate_velocity_verlet(double dt);
   std::vector<CelestialBody> bodies;
   uint64_t physics_steps = 0;

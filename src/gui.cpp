@@ -27,8 +27,9 @@ void initialize_imgui(GLFWwindow *window) {
   ImGui_ImplOpenGL3_Init("#version 330");
 }
 
-void render_body_editor(CelestialBody &body, int index) {
+bool render_body_editor(CelestialBody &body, int index) {
   std::string header = "Body " + std::to_string(index);
+  bool physics_modified = false;
 
   if (ImGui::CollapsingHeader(header.c_str())) {
     ImGui::PushItemWidth(ImGui::GetWindowWidth() * 0.6f);
@@ -36,6 +37,7 @@ void render_body_editor(CelestialBody &body, int index) {
     float mass = static_cast<float>(body.mass);
     if (ImGui::SliderFloat("Mass", &mass, 1e-8f, 1000.0f, "%.8f", ImGuiSliderFlags_Logarithmic)) {
       body.mass = static_cast<double>(mass);
+      physics_modified = true;
     }
 
     float radius = static_cast<float>(body.radius);
@@ -43,17 +45,25 @@ void render_body_editor(CelestialBody &body, int index) {
       body.radius = static_cast<double>(radius);
     }
 
-    ImGui::InputScalarN("Position", ImGuiDataType_Double, &body.position.x, 3, nullptr, nullptr, "%.6f");
-    ImGui::InputScalarN("Velocity", ImGuiDataType_Double, &body.velocity.x, 3, nullptr, nullptr, "%.6f");
+    if (ImGui::InputScalarN("Position", ImGuiDataType_Double, &body.position.x, 3, nullptr, nullptr, "%.6f")) {
+      physics_modified = true;
+    }
+    if (ImGui::InputScalarN("Velocity", ImGuiDataType_Double, &body.velocity.x, 3, nullptr, nullptr, "%.6f")) {
+      physics_modified = true;
+    }
 
     ImGui::ColorEdit3("Color", &body.color[0]);
-    ImGui::Checkbox("Black Hole", &body.is_black_hole);
+    if (ImGui::Checkbox("Black Hole", &body.is_black_hole)) {
+      physics_modified = true;
+    }
     ImGui::PushStyleColor(ImGuiCol_Button, (ImVec4)ImColor::HSV(0.0f, 0.6f, 0.6f));
     ImGui::PushStyleColor(ImGuiCol_ButtonHovered, (ImVec4)ImColor::HSV(0.0f, 0.7f, 0.7f));
     if (ImGui::Button(("Delete##" + std::to_string(index)).c_str())) body.marked_for_deletion = true;
     ImGui::PopStyleColor(2);
     ImGui::PopItemWidth();
   }
+
+  return physics_modified;
 }
 
 void render_simulation_stats(AppState &app, double frame_time) {
@@ -151,10 +161,16 @@ void render_gui(AppState &app) {
 
   ImGui::Separator();
   if (ImGui::CollapsingHeader("Celestial Bodies", ImGuiTreeNodeFlags_DefaultOpen)) {
+    bool physics_modified = false;
     for (size_t i = 0; i < app.simulation.body_count(); i++) {
       ImGui::PushID(i);
-      render_body_editor(app.simulation.body(i), static_cast<int>(i));
+      if (render_body_editor(app.simulation.body(i), static_cast<int>(i))) {
+        physics_modified = true;
+      }
       ImGui::PopID();
+    }
+    if (physics_modified) {
+      app.simulation.recompute_accelerations();
     }
   }
 
