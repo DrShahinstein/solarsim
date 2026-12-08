@@ -166,6 +166,51 @@ void test_black_hole_post_newtonian() {
         "black hole orbit produced non-finite state");
 }
 
+void test_gravity_update_and_removal() {
+  Simulation simulation;
+
+  CelestialBody a{};
+  a.mass = 1.0;
+  a.position = glm::dvec3(0.0, 0.0, 0.0);
+  simulation.add_body(a);
+
+  CelestialBody b{};
+  b.mass = 1.0;
+  b.position = glm::dvec3(2.0, 0.0, 0.0);
+  simulation.add_body(b);
+
+  const double initial_ax = simulation.body(0).acceleration.x;
+  simulation.setG(DEFAULT_G * 2.0);
+  check(std::abs(simulation.body(0).acceleration.x - initial_ax * 2.0) < 1e-15,
+        "setG did not update accelerations");
+
+  simulation.remove_last_body();
+  check(simulation.body_count() == 1, "remove_last_body did not remove body");
+  check(glm::length(simulation.body(0).acceleration) < 1e-15,
+        "remove_last_body did not recompute accelerations");
+}
+
+void test_close_encounter_stability() {
+  Simulation simulation;
+
+  CelestialBody a{};
+  a.mass = 1.0;
+  a.position = glm::dvec3(0.0, 0.0, 0.0);
+  simulation.add_body(a);
+
+  CelestialBody b{};
+  b.mass = 1.0;
+  b.position = glm::dvec3(0.0, 0.0, 0.0);
+  simulation.add_body(b);
+
+  simulation.update(FIXED_DT);
+
+  check(std::isfinite(simulation.body(0).position.x) &&
+        std::isfinite(simulation.body(0).velocity.x) &&
+        std::isfinite(simulation.body(0).acceleration.x),
+        "overlapping bodies produced non-finite state");
+}
+
 }
 
 int main() {
@@ -174,6 +219,8 @@ int main() {
   test_body_lifecycle();
   test_body_limit();
   test_black_hole_post_newtonian();
+  test_gravity_update_and_removal();
+  test_close_encounter_stability();
 
   if (failures != 0) {
     std::fprintf(stderr, "%d physics test(s) failed\n", failures);
