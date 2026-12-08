@@ -219,7 +219,6 @@ void mainloop(GLFWwindow *window) {
 
     double frame_time = std::min(raw_frame_time, 0.25);
     AppState *app_ptr = static_cast<AppState *>(glfwGetWindowUserPointer(window));
-    accumulator += frame_time * app_ptr->simulation_speed;
 
     // camera
     glfwPollEvents();
@@ -228,16 +227,19 @@ void mainloop(GLFWwindow *window) {
     }
 
     // physics update
-    int steps = 0;
-    while (accumulator >= dt && steps < MAX_STEPS_PER_FRAME) {
-      if (!app_ptr->paused) {
-        app_ptr->simulation.update(dt);
-      }
-      accumulator -= dt;
-      ++steps;
-    }
-    if (steps == MAX_STEPS_PER_FRAME) {
+    if (app_ptr->paused) {
       accumulator = 0.0;
+    } else {
+      accumulator += frame_time * app_ptr->simulation_speed;
+      int steps = 0;
+      while (accumulator >= dt && steps < MAX_STEPS_PER_FRAME) {
+        app_ptr->simulation.update(dt);
+        accumulator -= dt;
+        ++steps;
+      }
+      if (steps == MAX_STEPS_PER_FRAME) {
+        accumulator = 0.0;
+      }
     }
 
     // rendering
