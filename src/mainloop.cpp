@@ -214,12 +214,10 @@ void mainloop(GLFWwindow *window) {
   // loop
   while (!glfwWindowShouldClose(window)) {
     double new_time = glfwGetTime();
-    double frame_time = new_time - current_time;
+    double raw_frame_time = new_time - current_time;
     current_time = new_time;
 
-    if (frame_time > 0.25) {
-      frame_time = 0.25;
-    }
+    double frame_time = std::min(raw_frame_time, 0.25);
     AppState *app_ptr = static_cast<AppState *>(glfwGetWindowUserPointer(window));
     accumulator += frame_time * app_ptr->simulation_speed;
 
@@ -296,7 +294,7 @@ void mainloop(GLFWwindow *window) {
     report_gl_error("frame render");
 
     if (app_ptr->gui.visible) {
-      render_gui(*app_ptr);
+      render_gui(*app_ptr, raw_frame_time);
     } else {
       ImGui::Render();
       ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());

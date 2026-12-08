@@ -3,8 +3,7 @@
 #include <imgui.h>
 #include <imgui_impl_glfw.h>
 #include <imgui_impl_opengl3.h>
-#include <sstream>
-#include <chrono>
+#include <string>
 #include "gui.hpp"
 #include "mainloop.hpp"
 #include "simulation.hpp"
@@ -69,7 +68,8 @@ bool render_body_editor(CelestialBody &body, int index) {
 void render_simulation_stats(AppState &app, double frame_time) {
   ImGui::Begin("Performance Stats");
 
-  ImGui::Text("Frame Time: %.3f ms (%.1f FPS)", frame_time * 1000.0, 1.0 / frame_time);
+  const double fps = frame_time > 0.0 ? 1.0 / frame_time : 0.0;
+  ImGui::Text("Frame Time: %.3f ms (%.1f FPS)", frame_time * 1000.0, fps);
   ImGui::Text("Physics Steps: %llu", static_cast<unsigned long long>(app.simulation.get_physics_steps()));
 
   size_t body_size = app.simulation.body_count() * sizeof(CelestialBody);
@@ -122,15 +122,7 @@ void render_help_window() {
   ImGui::End();
 }
 
-double calc_frame_time() {
-  static auto last_time = std::chrono::steady_clock::now();
-  auto now = std::chrono::steady_clock::now();
-  double elapsed = std::chrono::duration<double>(now - last_time).count();
-  last_time = now;
-  return elapsed;
-}
-
-void render_gui(AppState &app) {
+void render_gui(AppState &app, double frame_time) {
   ImGui::SetNextWindowSize(ImVec2(UI_WIDTH, 0), ImGuiCond_FirstUseEver);
   ImGui::Begin("Simulation Controls", nullptr, ImGuiWindowFlags_AlwaysAutoResize);
 
@@ -204,7 +196,7 @@ void render_gui(AppState &app) {
   ImGui::End();
 
   if (app.gui.show_stats) {
-    render_simulation_stats(app, calc_frame_time());
+    render_simulation_stats(app, frame_time);
   }
 
   if (app.gui.show_help) {
