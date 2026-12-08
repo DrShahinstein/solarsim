@@ -201,6 +201,8 @@ void render_gui(AppState &app) {
     }
   }
 
+  ImGui::End();
+
   if (app.gui.show_stats) {
     render_simulation_stats(app, calc_frame_time());
   }
@@ -213,7 +215,6 @@ void render_gui(AppState &app) {
     render_camera_info(*app.camera);
   }
 
-  ImGui::End();
   ImGui::Render();
   ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
 }
