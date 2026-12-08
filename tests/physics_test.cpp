@@ -122,6 +122,50 @@ void test_body_limit() {
   check(simulation.body_count() == MAX_BODIES, "body limit is not enforced");
 }
 
+void test_black_hole_post_newtonian() {
+  Simulation simulation;
+
+  constexpr double bh_mass = 1.0;
+  constexpr double planet_mass = 3.0e-6;
+  constexpr double distance = 1.0;
+
+  CelestialBody bh{};
+  bh.mass = bh_mass;
+  bh.radius = 0.2;
+  bh.is_black_hole = true;
+  simulation.add_body(bh);
+
+  const double relative_speed = std::sqrt(DEFAULT_G * (bh_mass + planet_mass) / distance);
+  const double total_mass = bh_mass + planet_mass;
+
+  CelestialBody planet{};
+  planet.position = glm::dvec3(distance, 0.0, 0.0);
+  planet.velocity = glm::dvec3(0.0, relative_speed * bh_mass / total_mass, 0.0);
+  planet.mass = planet_mass;
+  planet.radius = 0.05;
+  simulation.add_body(planet);
+  simulation.body(0).velocity = glm::dvec3(0.0, -relative_speed * planet_mass / total_mass, 0.0);
+  simulation.recompute_accelerations();
+
+  const double newtonian_ax = -DEFAULT_G * bh_mass / (distance * distance);
+  const double expected_gr_ax = -(3.0 * DEFAULT_G * bh_mass * relative_speed * relative_speed) /
+                                ((C * C) * distance * distance);
+  const double actual_ax = simulation.body(1).acceleration.x;
+
+  check(actual_ax < newtonian_ax, "post-Newtonian correction should pull inward");
+  check(std::abs(actual_ax - (newtonian_ax + expected_gr_ax)) < 1e-15,
+        "post-Newtonian acceleration magnitude is incorrect");
+
+  for (int step = 0; step < 500; ++step) {
+    simulation.update(FIXED_DT);
+  }
+
+  check(glm::length(total_momentum(simulation)) < 1e-15,
+        "momentum is not conserved with black hole correction");
+  check(std::isfinite(simulation.body(1).position.x) && std::isfinite(simulation.body(1).velocity.x),
+        "black hole orbit produced non-finite state");
+}
+
 }
 
 int main() {
@@ -129,6 +173,7 @@ int main() {
   test_circular_orbit();
   test_body_lifecycle();
   test_body_limit();
+  test_black_hole_post_newtonian();
 
   if (failures != 0) {
     std::fprintf(stderr, "%d physics test(s) failed\n", failures);
